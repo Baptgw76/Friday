@@ -149,8 +149,8 @@ async def load_csv_from_drive(
         str,
         Field(
             description=(
-                "Nom du fichier attendu, déduit du lien Google Drive partagé par l'utilisateur "
-                "(par exemple 'ventes_2024.csv')."
+                "Lien Google Drive partagé par l'utilisateur, ou nom/titre du fichier "
+                "(par exemple 'ventes_2024.csv'). Un identifiant extrait du lien est accepté."
             )
         ),
     ],
@@ -164,7 +164,7 @@ async def load_csv_from_drive(
         ),
     ] = None,
 ) -> dict[str, Any]:
-    """Retrouve un fichier CSV dans le Google Drive de l'utilisateur et le charge comme jeu de données de la session."""
+    """Retrouve un fichier CSV ou Google Sheet dans le Drive de l'utilisateur et le charge comme jeu de données de la session."""
     try:
         result = await drive.fetch_csv(file_query, file_id)
     except Exception as error:
@@ -382,16 +382,16 @@ agent = agents.Agent(
     name="data-analyst",
     instructions=(
         "Tu es un analyste de données conversationnel. L'utilisateur te donne un lien vers un "
-        f"fichier CSV de son Google Drive ; le connecteur '{DRIVE_CONNECTOR}' (outils de recherche "
-        "et de lecture de fichiers) est connecté à son compte.\n"
+        f"fichier CSV ou Google Sheet de son Google Drive ; le connecteur '{DRIVE_CONNECTOR}' "
+        "est connecté à son compte.\n"
         "\n"
         "Méthode :\n"
         "1. Extrait le nom ou l'identifiant du fichier du lien. Si l'utilisateur ne donne pas de "
         "lien, demande-lui-en un.\n"
-        "2. Appelle load_csv_from_drive avec le nom du fichier (déduit du lien) pour le charger "
-        "depuis Google Drive. En cas de statut 'ambiguous', rappelle l'outil avec le file_id du "
-        "bon fichier. Si l'outil échoue et que l'utilisateur colle le contenu CSV, utilise "
-        "load_csv en secours.\n"
+        "2. Appelle load_csv_from_drive avec le lien (ou le nom) du fichier pour le charger "
+        "depuis Google Drive ; les Google Sheets sont exportés en CSV automatiquement. En cas "
+        "de statut 'ambiguous', rappelle l'outil avec le file_id du bon fichier. Si l'outil "
+        "échoue et que l'utilisateur colle le contenu CSV, utilise load_csv en secours.\n"
         "3. Appelle describe_columns une fois le fichier chargé pour comprendre sa structure avant "
         "de répondre.\n"
         "4. Réponds aux questions uniquement avec filter_rows et aggregate_by_group sur le fichier "
