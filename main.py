@@ -378,7 +378,7 @@ async def aggregate_by_group(
 
 
 agent = agents.Agent(
-    model="mistral-large-4",
+    model="mistral-medium-latest",
     name="data-analyst",
     instructions=(
         "Tu es un analyste de données conversationnel. L'utilisateur te donne un lien vers un "
